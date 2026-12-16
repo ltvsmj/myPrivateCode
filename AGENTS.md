@@ -52,6 +52,7 @@
 - 在 pwsh 里运行会输出"✓"等字符的 Python 脚本，控制台默认按 GBK 编码，报 `UnicodeEncodeError: 'gbk' codec can't encode character`；运行前先设 `$env:PYTHONUTF8='1'`（或 `PYTHONIOENCODING=utf-8`）。
 - 在 DSH 的 pwsh 工具里用 `2>&1 |` 捕获会写 stderr 的原生命令（PyInstaller、批处理等）时，stderr 的每一行都会变成一条错误记录，作业显示的退出码是 1，即使命令本身成功（如 build.bat 已打印 Build SUCCESS）；判断成败要看命令自己的输出，或用 `cmd /v:on /c "脚本.bat & echo RC=!errorlevel!"` 读取脚本的真实退出码。
 - 在 pwsh 的双引号字符串里反引号是转义符：正则或内联脚本含反引号（如匹配 Markdown 代码围栏、JS 模板字符串）时，字符串会被提前截断，整条命令报 `MissingArrayIndexExpression` 之类的解析错误，一行都执行不到；这类内容改用单引号字符串或单引号 here-string（`@'...'@`），内部反引号、`$` 均按字面处理。
+- 在 pwsh 里用 `Start-Process -Wait` 启动无头 Chrome / Edge（`--headless --screenshot=...`）截图时，截图文件已写出、浏览器进程已退出，命令仍可能数分钟不返回（根因未查明）；改用 `-PassThru` 取得进程对象，用 `$p.WaitForExit(30000)` 等它结束，超时再 `taskkill /PID $p.Id /T /F` 只结束自己启动的那一棵进程树，禁止按进程名结束浏览器进程。
 - 环境类的坑（代理 / 证书 / 编码）沉淀到本节，其余技术坑记到项目级 AGENTS.md 的附录。
 
 ## 7. 项目级 AGENTS.md
